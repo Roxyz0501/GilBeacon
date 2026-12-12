@@ -15,21 +15,27 @@ public static class MarketReadiness
         addonReady && item != 0 && count is > 0 and <= 100 && displayedCount is > 0 and <= 100 && !scrollPending;
 
     public static bool MatchesNumbers(string unitText, string quantityText, uint price, uint quantity) =>
-        TryNumber(unitText, out var shownPrice) && TryNumber(quantityText, out var shownQuantity) &&
-        shownPrice == price && shownQuantity == quantity;
+        MatchesNumber(unitText.AsSpan(), price) && MatchesNumber(quantityText.AsSpan(), quantity);
 
-    private static bool TryNumber(string text, out ulong value)
+    public static bool MatchesUtf8Row(ReadOnlySpan<byte> unitText, ReadOnlySpan<byte> quantityText,
+        bool shownHq, uint price, uint quantity, bool offerHq) =>
+        shownHq == offerHq && MatchesNumber(unitText, price) && MatchesNumber(quantityText, quantity);
+
+    // The original matcher accepts ASCII digits only. UTF-8 continuation bytes
+    // cannot be digits, so the live nodes need no intermediate UTF-16 strings.
+    private static bool MatchesNumber<T>(ReadOnlySpan<T> text, uint expected) where T : System.Numerics.IBinaryInteger<T>
     {
-        value = 0;
+        ulong value = 0;
         bool any = false;
-        foreach (char c in text)
+        foreach (T c in text)
         {
-            if (c is < '0' or > '9') continue;
-            if (value > (ulong.MaxValue - (uint)(c - '0')) / 10) return false;
-            value = value * 10 + (uint)(c - '0');
+            uint digit = uint.CreateTruncating(c) - '0';
+            if (digit > 9) continue;
+            value = value * 10 + digit;
+            if (value > expected) return false; // previous value was at most uint.MaxValue
             any = true;
         }
-        return any;
+        return any && value == expected;
     }
 
     // Sorted by unit price. Do not stop on an NQ loss if a later HQ row could

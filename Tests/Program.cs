@@ -104,6 +104,7 @@ for (int attempt = 0; attempt < 3; attempt++)
 Check(failures.Stopped && !failures.CanAttempt);
 highlightTime += 60000; Check(!failures.CanAttempt);
 failures.Reset(); Check(failures.CanAttempt && failures.Error == null);
+checks += VisibleListingTests.Run();
 checks += PersistenceTests.Run(Path.Combine(AppContext.BaseDirectory, "persistence-tests", Guid.NewGuid().ToString("N")));
 Console.WriteLine($"Passed {checks} checks.");
 

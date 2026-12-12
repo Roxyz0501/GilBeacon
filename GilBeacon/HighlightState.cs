@@ -6,7 +6,14 @@ public sealed class ItemPriceCache
 {
     private uint itemId;
     private VendorInfo value;
-    public void Clear() { itemId = 0; value = default; }
+    internal VisibleListings Listings { get; } = new();
+    public void Clear()
+    {
+        if (itemId == 0) return;
+        itemId = 0;
+        value = default;
+        Listings.Clear();
+    }
     public VendorInfo Get(uint id, Func<uint, VendorInfo> read)
     {
         if (id == 0) { Clear(); return default; }
@@ -26,8 +33,14 @@ public sealed class HighlightFailures
     public int Count { get; private set; }
     public string? Error { get; private set; }
     public bool Stopped => Count >= 3;
-    public bool CanAttempt => !Stopped && clock() >= retryAt;
+    public bool CanAttempt => Count == 0 || (!Stopped && clock() >= retryAt);
     public HighlightFailures(Func<long>? clock = null) => this.clock = clock ?? (() => Environment.TickCount64);
     public void Failed(Exception error) { Error = error.Message; Count++; retryAt = clock() + 5000; }
-    public void Reset() { Count = 0; Error = null; retryAt = 0; }
+    public void Reset()
+    {
+        if (Count == 0) return;
+        Count = 0;
+        Error = null;
+        retryAt = 0;
+    }
 }

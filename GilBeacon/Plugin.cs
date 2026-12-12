@@ -153,41 +153,41 @@ public sealed unsafe class Plugin : IDalamudPlugin
         var list = addon->Results;
         if (!MarketReadiness.CanDraw(proxy->SearchItemId, proxy->ListingCount, list->ListLength,
             addon->IsReady, list->IsUpdatePending, list->IsScrollRefreshPending)) return;
-        var agent = AgentItemSearch.Instance();
-        if (agent == null || !MarketReadiness.MatchesItem(proxy->SearchItemId, agent->ResultItemId)) return;
-        uint cachedItem = proxy->SearchItemId;
-        var vendor = prices.Get(cachedItem, readVendor);
-        uint sellPrice = vendor.Price;
-        bool canHq = vendor.CanHq, materia = vendor.Materia;
-        if (sellPrice == 0 || list->NumVisibleItems is < 1 or > 100) return;
+        if (list->NumVisibleItems is < 1 or > 100) return;
         int first = Math.Max(0, list->FirstVisibleItemIndex);
         int count = Math.Min((int)proxy->ListingCount, list->ListLength);
+        if (first >= count) return;
         int end = Math.Min(count, first + list->NumVisibleItems);
-        // Sort only locally available row indices. No request or wait for missing pages.
-        Span<int> indices = stackalloc int[100];
-        for (int n = 0; n < count; n++)
+        var agent = AgentItemSearch.Instance();
+        uint item = proxy->SearchItemId;
+        if (agent == null || !MarketReadiness.MatchesItem(item, agent->ResultItemId)) return;
+        var vendor = prices.Get(item, readVendor);
+        if (vendor.Price == 0) return;
+
+        var visible = prices.Listings;
+        visible.Begin(first, end);
+        var listings = proxy->Listings;
+        for (int i = first; i < end; i++)
         {
-            int at = n;
-            while (at > 0 && proxy->Listings[indices[at - 1]].UnitPrice > proxy->Listings[n].UnitPrice)
-            { indices[at] = indices[at - 1]; at--; }
-            indices[at] = n;
+            ref var offer = ref listings[i];
+            ulong id = offer.ListingId;
+            if (id != 0 && (offer.ItemId != item || offer.IsMannequin || offer.IsSellingAsSet)) id = 0;
+            visible.Set(i, id, offer.UnitPrice, offer.Quantity, offer.TotalTax, offer.IsHqItem);
         }
-        for (int n = 0; n < count; n++)
+
+        foreach (int i in visible.Ordered())
         {
-            int i = indices[n];
-            var offer = proxy->Listings[i];
-            if (offer.ListingId == 0 || offer.ItemId != cachedItem || offer.IsMannequin || offer.IsSellingAsSet) continue;
-            if (MarketReadiness.BeyondProfitRange(offer.UnitPrice, sellPrice, canHq, materia)) break;
-            if (i < first || i >= end) continue;
+            uint price = visible.Price(i);
+            if (MarketReadiness.BeyondProfitRange(price, vendor.Price, vendor.CanHq, vendor.Materia)) break;
+            var label = visible.GetLabel(i, vendor, out uint quantity, out bool hq);
+            if (label == null) continue;
             var renderer = list->GetItemRenderer(i);
             if (renderer == null || renderer->ListItemIndex != i || renderer->OwnerNode == null) continue;
             var hqNode = renderer->GetImageNodeById(3);
             var priceNode = renderer->GetTextNodeById(5);
             var quantityNode = renderer->GetTextNodeById(6);
-            if (hqNode == null || priceNode == null || quantityNode == null || !MarketReadiness.MatchesRow(
-                priceNode->NodeText.ToString(), quantityNode->NodeText.ToString(), hqNode->AtkResNode.IsVisible(), offer.UnitPrice, offer.Quantity, offer.IsHqItem)) continue;
-            ulong profit = Profit.Calculate(sellPrice, offer.UnitPrice, offer.Quantity, offer.TotalTax, offer.IsHqItem, materia);
-            if (profit == 0) continue;
+            if (hqNode == null || priceNode == null || quantityNode == null || !MarketReadiness.MatchesUtf8Row(
+                priceNode->NodeText.AsSpan(), quantityNode->NodeText.AsSpan(), hqNode->AtkResNode.IsVisible(), price, quantity, hq)) continue;
             var node = &renderer->OwnerNode->AtkResNode;
             if (!node->IsVisible()) continue;
             Bounds bounds = default;
@@ -198,7 +198,6 @@ public sealed unsafe class Plugin : IDalamudPlugin
             var draw = ImGui.GetForegroundDrawList();
             draw.AddRectFilled(min, max, 0x2240DD60, 2);
             draw.AddRect(min, max, 0xFF40DD60, 2, ImDrawFlags.None, 2);
-            var label = "+" + profit.ToString("N0", System.Globalization.CultureInfo.InvariantCulture) + " G";
             var size = ImGui.CalcTextSize(label);
             var position = new Vector2(max.X + 8, min.Y + Math.Max(0, (max.Y - min.Y - size.Y) / 2));
             draw.AddRectFilled(position - new Vector2(4, 2), position + size + new Vector2(4, 2), 0xDF181818, 3);

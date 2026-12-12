@@ -1,5 +1,12 @@
 # Publication state
 
+## 2026-12-12 — Gil Beacon 1.0.0.6 visible listing optimization
+
+- Public preview [v1.0.0.6](https://github.com/Roxyz0501/GilBeacon/releases/tag/v1.0.0.6) and [ZIP](https://github.com/Roxyz0501/GilBeacon/releases/download/v1.0.0.6/GilBeacon-1.0.0.6.zip). Source/tag `a6aa224a2aabe41deb8d9aa24944fbdb9383feb5`. ZIP 327,342 bytes, eight allowlisted files, SHA-256 `81ad1aada3ad73fcaba29768fd9c363f19b6ce678b21a5b9af165f5864ebb96d`.
+- Skips offscreen sorting, reuses stable visible price order and per-listing profit labels, checks live UTF-8 row values and layout each draw. No changes to NPC price rules, persistence, templates, local standard sources or embedded common code (start/end SHA-256 comparison).
+- Release rebuild clean. 50,191 checks including 73 persistence checks passed. Synthetic .NET 10.0.12 Release comparison, 100 offers and 10 profitable visible rows, median of 7 × 10,000 frames after warmup. 845.2 → 111.7 ns/frame and 1,272 → 0 managed bytes/frame. 20,000 replay frames with 96,918 labels matched. See VALIDATION.md for workloads and limits. Live game rendering, timing and lifecycle unverified.
+- Public repo, PNG and ZIP returned HTTP 200. Anonymous download matched the packaged DLL/manifest 1.0.0.6 archive hash. Shared index commit `87ebac3911697f0460c607ab72afeb94244b84e1` changed only GilBeacon, preserving all 18 other entries. Connector main, pinned raw and refreshed public main confirmed 1.0.0.6 and all three URLs. Prior CDN cache initially served 1.0.0.5.
+
 ## 2026-11-23 — Gil Beacon 1.0.0.5 shared dependency information
 
 - Release: https://github.com/Roxyz0501/GilBeacon/releases/tag/v1.0.0.5

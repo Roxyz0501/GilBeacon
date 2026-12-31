@@ -30,7 +30,14 @@ public sealed unsafe class Plugin : IDalamudPlugin
     private readonly ItemPriceCache prices = new();
     private readonly HighlightFailures highlightFailures = new();
     private readonly Func<uint, VendorInfo> readVendor;
+    private const string OpenCommand = "/gilbeacon";
     private readonly CommandInfo command;
+    private readonly StandardPluginCommands commandsTab = new(
+        new PluginCommand(OpenCommand, new InfoText(
+            Loc.Get("en", "CommandHelp"), Loc.Get("ja", "CommandHelp"),
+            Loc.Get("de", "CommandHelp"), Loc.Get("fr", "CommandHelp"),
+            Loc.Get("ko", "CommandHelp"), Loc.Get("zh-Hans", "CommandHelp"),
+            Loc.Get("zh-Hant", "CommandHelp"))));
     // Host SDK libraries are not external plugin dependencies.
     private static readonly PluginDependency[] Dependencies = [];
     private readonly StandardPluginInfo info = new(Dependencies);
@@ -52,10 +59,11 @@ public sealed unsafe class Plugin : IDalamudPlugin
             config.Language = Loc.FromGame(game) ?? Loc.Normalize(pi.UiLanguage) ?? "en";
             Changed();
         }
-        fonts = new LocalizedFonts(pi.UiBuilder.FontAtlas, []);
+        fonts = new LocalizedFonts(pi.UiBuilder.FontAtlas,
+            Loc.Languages.Select(language => commandsTab.GetFontText(language.Code)));
         drawInfo = Dependencies.Length == 0 ? null : () => info.Draw(pi, config.Language!);
         command = new CommandInfo((_, _) => Open()) { HelpMessage = T("CommandHelp") };
-        commands.AddHandler("/gilbeacon", command);
+        commands.AddHandler(OpenCommand, command);
         pi.UiBuilder.Draw += Draw;
         pi.UiBuilder.OpenMainUi += Open;
         pi.UiBuilder.OpenConfigUi += Open;
@@ -130,7 +138,9 @@ public sealed unsafe class Plugin : IDalamudPlugin
                         command.HelpMessage = T("CommandHelp");
                     }
                 }, T("Support"), () => StandardPluginTabs.DrawSupportContent(T("SupportHeading"), T("SupportText"), T("SupportRecipient"), T("OpenKoFi")),
-                    StandardPluginInfo.Title(config.Language!), drawInfo);
+                    infoLabel: StandardPluginInfo.Title(config.Language!), drawInfo: drawInfo,
+                    commandsLabel: StandardPluginCommands.Title(config.Language!),
+                    drawCommands: () => commandsTab.Draw(config.Language!));
                 ImGui.EndTabBar();
             }
         }
@@ -214,7 +224,7 @@ public sealed unsafe class Plugin : IDalamudPlugin
         pi.UiBuilder.Draw -= Draw;
         pi.UiBuilder.OpenMainUi -= Open;
         pi.UiBuilder.OpenConfigUi -= Open;
-        commands.RemoveHandler("/gilbeacon");
+        commands.RemoveHandler(OpenCommand);
         try { settings.Dispose(); ReportSaveError(); }
         finally { fonts.Dispose(); }
     }

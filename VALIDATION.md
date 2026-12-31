@@ -1,3 +1,12 @@
+# Gil Beacon 1.0.0.7 validation — 2027-01-01 JST
+
+- Registered input is `/gilbeacon`. The handler opens the window and does not branch on arguments. The same constant drives registration, removal and the single command row. The seven localized explanations use the existing command help resource.
+- StandardPluginCommands.cs, StandardPluginTabs.cs and StandardPluginInfo.cs match the canonical sources byte for byte. No changes to the shared originals. No external plugin dependencies, so the Information tab remains hidden.
+- 77 offline UI checks passed. The harness compiled the plugin's constructor, registration, configuration UI and cleanup with the three actual shared sources. It substituted a recording ImGui/host interface and omitted native market access. Switching through ja, en, de, fr, ko, zh-Hans and zh-Hant produced Settings → Commands → Language settings → Support, one row with Command, Description and Copy columns, localized header, explanation and tooltip, and no subcommand column. Seven simulated clicks made exactly seven clipboard calls with `/gilbeacon`. Merely viewing the row made none. The last language survived logout and restart with a temporary config.
+- Command text for all seven languages is included in the atlas request. All characters from GetFontText were present in the selected Noto Sans CJK Regular font faces according to their Unicode cmaps. Actual client layout, glyph rendering and OS clipboard interaction are unverified.
+- Release rebuild had zero warnings and errors. 50,191 regression checks passed, including 73 persistence checks. The synthetic idle, edit, logout and disposal sequence recorded three saves and 133 logical payload bytes. No change to the market scan, profit calculations or save policy.
+- The bilingual listing describes the market board, the Enable highlighting checkbox and the registered command. Check both fields against the generated manifest, downloaded ZIP and shared index using the release version and InternalName.
+
 # Gil Beacon 1.0.0.6 validation — 2026-12-12
 
 ## Scope

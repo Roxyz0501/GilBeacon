@@ -2,7 +2,7 @@
 
 ![icon](GilBeacon/images/icon.png)
 
-Roxyz0501 / 1.0.0.6 / Dalamud API 15 / Apache-2.0
+Roxyz0501 / 1.0.0.7 / Dalamud API 15 / Apache-2.0
 
 マーケット出品一覧で、購入手数料込みでもNPCへの売却で利益が出る行を緑色でハイライトします。行の右側に **+1,234 G** の形式で、その出品全個数の利益総額を表示します。
 
@@ -12,7 +12,9 @@ Dalamudのカスタムリポジトリに次のURLを登録し、Gil Beaconを検
 
 `https://raw.githubusercontent.com/Roxyz0501/DalamudPluginRepo/main/repo.json`
 
-設定コマンドは `/gilbeacon` です。外部プラグインの導入は不要です。依存プラグインがないため「情報」タブは表示されません。設定・言語設定・支援の各タブを利用できます。
+`/gilbeacon` で設定画面を開きます。外部プラグインの導入は不要です。
+
+「設定」の右にある「コマンド」タブで、コマンドとその説明を確認できます。行の右端にあるコピー記号を押すと、`/gilbeacon` がクリップボードにコピーされます。コマンドは実行されません。
 
 ## 利益の表示
 

@@ -1,5 +1,12 @@
 # Publication state
 
+## 2027-01-01 — Gil Beacon 1.0.0.7 command reference and bilingual listing
+
+- Public preview [v1.0.0.7](https://github.com/Roxyz0501/GilBeacon/releases/tag/v1.0.0.7) and [ZIP](https://github.com/Roxyz0501/GilBeacon/releases/download/v1.0.0.7/GilBeacon-1.0.0.7.zip). Source/tag `2f461a77d3fe91bb9eb83c162e4656a5d8bd5424`. ZIP 331,182 bytes with eight files. SHA-256 `2d04393e1379674c2eb65359cec1012beb9cf20ec1b6afd0e22d6a43d97444b6`.
+- Settings → Commands → Language settings → Support. No external plugin dependencies. The single registered input `/gilbeacon` opens the settings window. No arguments or subcommand columns. The three shared UI sources match the canonical files byte for byte.
+- Release rebuild with zero warnings/errors, 50,191 regression checks (73 persistence) and 77 offline UI checks passed. Seven languages, help, exact click-only copy text, tab ordering and language restoration verified with simulated host and clipboard. Font character maps covered all command text. Live game layout and the system clipboard were not exercised. See VALIDATION.md.
+- Repository, PNG and downloaded ZIP returned HTTP 200. ZIP matched the local hash. The shared index commit `29c069c748c09460d1794d3ade7c467a8b88c42a` changed only GilBeacon after refetching on conflict. All 24 other entries were preserved. Parsed Punchline and Description matched in both languages across the tagged source, downloaded ZIP, GitHub main and the pinned public index for 1.0.0.7. The default raw main URL initially served cached 1.0.0.6.
+
 ## 2026-12-12 — Gil Beacon 1.0.0.6 visible listing optimization
 
 - Public preview [v1.0.0.6](https://github.com/Roxyz0501/GilBeacon/releases/tag/v1.0.0.6) and [ZIP](https://github.com/Roxyz0501/GilBeacon/releases/download/v1.0.0.6/GilBeacon-1.0.0.6.zip). Source/tag `a6aa224a2aabe41deb8d9aa24944fbdb9383feb5`. ZIP 327,342 bytes, eight allowlisted files, SHA-256 `81ad1aada3ad73fcaba29768fd9c363f19b6ce678b21a5b9af165f5864ebb96d`.
